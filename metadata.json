@@ -1,0 +1,6 @@
+{
+  "name": "AmortizaCue — Early Loan Amortization & Lower Payment vs. Shorter Term Simulator",
+  "description": "100% client-side loan early amortization simulator comparing lower monthly payment vs. shorter term, periodic and lump-sum prepayments, amortize vs. invest analysis, year-by-year schedule, and CSV/print export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
