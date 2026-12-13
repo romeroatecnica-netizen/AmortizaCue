@@ -14,7 +14,9 @@ import {
 } from 'lucide-react';
 import { AmortizaChart } from './components/AmortizaChart';
 import { AmortizaCueSvg } from './components/AmortizaCueSvg';
+import { CookieConsentBanner, type ConsentChoice } from './components/CookieConsentBanner';
 import { EditorialGuide } from './components/EditorialGuide';
+import { LegalPageView } from './components/LegalPageView';
 import { SeoHeadSync } from './components/SeoHeadSync';
 import {
   CANONICAL_ORIGIN,
@@ -22,6 +24,11 @@ import {
   SUPPORTED_LANGUAGES,
   type SupportedLang,
 } from './constants/seo';
+import {
+  LEGAL_TRANSLATIONS,
+  isLegalPageId,
+  type LegalPageId,
+} from './i18n/legalTranslations';
 import { TRANSLATIONS, detectInitialLanguage } from './i18n/translations';
 import {
   DEFAULT_INPUT,
@@ -36,6 +43,24 @@ import {
 } from './utils/amortizaEngine';
 
 const STORAGE_KEY = 'amortizacue_state_v1';
+const CONSENT_KEY = 'amortizacue_consent_v1';
+
+function detectInitialPage(): LegalPageId | null {
+  if (typeof window === 'undefined') return null;
+  const param = new URLSearchParams(window.location.search).get('page');
+  return isLegalPageId(param) ? param : null;
+}
+
+function loadInitialConsent(): ConsentChoice | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const saved = window.localStorage.getItem(CONSENT_KEY);
+    if (saved === 'accepted_all' || saved === 'essential_only') return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 function loadInitialInput(): SimulationInput {
   if (typeof window === 'undefined') return DEFAULT_INPUT;
@@ -57,6 +82,13 @@ function loadInitialInput(): SimulationInput {
 
 export default function App() {
   const [lang, setLang] = useState<SupportedLang>(() => detectInitialLanguage());
+  const [activePage, setActivePage] = useState<LegalPageId | null>(() => detectInitialPage());
+  const [consentChoice, setConsentChoice] = useState<ConsentChoice | null>(() =>
+    loadInitialConsent(),
+  );
+  const [showConsentBanner, setShowConsentBanner] = useState<boolean>(
+    () => loadInitialConsent() === null,
+  );
   const [input, setInput] = useState<SimulationInput>(() => loadInitialInput());
   const [termUnit, setTermUnit] = useState<'years' | 'months'>('years');
   const [scheduleTab, setScheduleTab] = useState<'base' | AmortizationMode>('shorten_term');
@@ -65,9 +97,53 @@ export default function App() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const t = TRANSLATIONS[lang];
+  const lt = LEGAL_TRANSLATIONS[lang];
   const langMeta = SUPPORTED_LANGUAGES.find((l) => l.code === lang) ?? SUPPORTED_LANGUAGES[0];
 
   const output = useMemo(() => simulateAmortization(input), [input]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const param = new URLSearchParams(window.location.search).get('page');
+      setActivePage(isLegalPageId(param) ? param : null);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const handleNavigatePage = useCallback((nextPage: LegalPageId | null, anchor?: string) => {
+    setActivePage(nextPage);
+    try {
+      const url = new URL(window.location.href);
+      if (nextPage) {
+        url.searchParams.set('page', nextPage);
+        url.hash = '';
+      } else {
+        url.searchParams.delete('page');
+      }
+      window.history.pushState(null, '', url.toString());
+    } catch {
+      // Ignore history errors
+    }
+    if (anchor) {
+      setTimeout(() => {
+        const el = document.getElementById(anchor);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 40);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const handleSelectConsent = useCallback((choice: ConsentChoice) => {
+    setConsentChoice(choice);
+    setShowConsentBanner(false);
+    try {
+      window.localStorage.setItem(CONSENT_KEY, choice);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   // Persist simulation state locally
   useEffect(() => {
@@ -328,15 +404,19 @@ export default function App() {
       : input.remainingMonths;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900">
-      <SeoHeadSync lang={lang} />
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900" data-consent={consentChoice ?? 'unset'}>
+      <SeoHeadSync lang={lang} activePage={activePage} />
 
       {/* 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 no-print">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
           <a
-            href="#top"
+            href={lang === 'en' ? './' : `./?lang=${lang}`}
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavigatePage(null, 'top');
+            }}
             className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
           >
             <svg
@@ -373,30 +453,60 @@ export default function App() {
           >
             <a
               href="#calculator"
+              onClick={(e) => {
+                if (activePage) {
+                  e.preventDefault();
+                  handleNavigatePage(null, 'calculator');
+                }
+              }}
               className="hover:text-[#1E40AF] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               {t.navCalculator}
             </a>
             <a
               href="#comparison"
+              onClick={(e) => {
+                if (activePage) {
+                  e.preventDefault();
+                  handleNavigatePage(null, 'comparison');
+                }
+              }}
               className="hover:text-[#1E40AF] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               {t.navComparison}
             </a>
             <a
               href="#schedule"
+              onClick={(e) => {
+                if (activePage) {
+                  e.preventDefault();
+                  handleNavigatePage(null, 'schedule');
+                }
+              }}
               className="hover:text-[#1E40AF] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               {t.navSchedule}
             </a>
             <a
               href="#guide"
+              onClick={(e) => {
+                if (activePage) {
+                  e.preventDefault();
+                  handleNavigatePage(null, 'guide');
+                }
+              }}
               className="hover:text-[#1E40AF] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               {t.navGuide}
             </a>
             <a
               href="#faq"
+              onClick={(e) => {
+                if (activePage) {
+                  e.preventDefault();
+                  handleNavigatePage(null, 'faq');
+                }
+              }}
               className="hover:text-[#1E40AF] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               {t.navFaq}
@@ -450,6 +560,15 @@ export default function App() {
       </div>
 
       <main id="top" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {activePage ? (
+          <LegalPageView
+            lang={lang}
+            pageId={activePage}
+            onNavigatePage={(p) => handleNavigatePage(p)}
+            onOpenCookieSettings={() => setShowConsentBanner(true)}
+          />
+        ) : (
+          <>
         {/* Hero Header & Quick Presets */}
         <section className="mb-6 no-print">
           <div className="max-w-3xl">
@@ -1348,39 +1467,138 @@ export default function App() {
           faqs={t.faqs}
           disclaimerText={t.disclaimerText}
         />
+          </>
+        )}
       </main>
 
-      {/* Clean Footer */}
+      {/* Clean Footer with 1-Click Legal & Trust Navigation */}
       <footer className="border-t border-slate-200 bg-white mt-12 no-print">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-slate-800">AmortizaCue</span>
-            <span aria-hidden="true">·</span>
-            <span>{t.footerPrivacy}</span>
-            <span aria-hidden="true">·</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-4 text-xs text-slate-500">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-slate-800">AmortizaCue</span>
+              <span aria-hidden="true">·</span>
+              <span>{t.footerPrivacy}</span>
+              <span aria-hidden="true">·</span>
+              <a
+                href="https://bastelar.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#1E40AF] underline underline-offset-2"
+              >
+                bastelar.com
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href={`${CANONICAL_ORIGIN}/`}
+                className="hover:text-[#1E40AF] underline underline-offset-2"
+              >
+                bastelar.com/g/amortizacue/
+              </a>
+            </div>
+
+            <nav aria-label="Simulator sections" className="flex flex-wrap items-center gap-4">
+              <a
+                href="#calculator"
+                onClick={(e) => {
+                  if (activePage) {
+                    e.preventDefault();
+                    handleNavigatePage(null, 'calculator');
+                  }
+                }}
+                className="hover:text-slate-900 transition-colors"
+              >
+                {t.navCalculator}
+              </a>
+              <a
+                href="#comparison"
+                onClick={(e) => {
+                  if (activePage) {
+                    e.preventDefault();
+                    handleNavigatePage(null, 'comparison');
+                  }
+                }}
+                className="hover:text-slate-900 transition-colors"
+              >
+                {t.navComparison}
+              </a>
+              <a
+                href="#schedule"
+                onClick={(e) => {
+                  if (activePage) {
+                    e.preventDefault();
+                    handleNavigatePage(null, 'schedule');
+                  }
+                }}
+                className="hover:text-slate-900 transition-colors"
+              >
+                {t.navSchedule}
+              </a>
+              <a
+                href="#guide"
+                onClick={(e) => {
+                  if (activePage) {
+                    e.preventDefault();
+                    handleNavigatePage(null, 'guide');
+                  }
+                }}
+                className="hover:text-slate-900 transition-colors"
+              >
+                {t.navGuide}
+              </a>
+            </nav>
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <nav aria-label="Legal and trust pages" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              {(
+                [
+                  ['about', lt.navAbout],
+                  ['privacy', lt.navPrivacy],
+                  ['cookies', lt.navCookies],
+                  ['legal', lt.navLegal],
+                  ['contact', lt.navContact],
+                ] as const
+              ).map(([id, label]) => (
+                <a
+                  key={id}
+                  href={`./?${lang === 'en' ? '' : `lang=${lang}&`}page=${id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigatePage(id);
+                  }}
+                  className={`hover:text-[#1E40AF] underline underline-offset-2 transition-colors ${
+                    activePage === id ? 'font-semibold text-[#1E40AF]' : ''
+                  }`}
+                >
+                  {label}
+                </a>
+              ))}
+              <button
+                type="button"
+                onClick={() => setShowConsentBanner(true)}
+                className="hover:text-[#1E40AF] underline underline-offset-2 transition-colors cursor-pointer"
+              >
+                {lt.cookieSettingsBtn}
+              </button>
+            </nav>
+
             <a
-              href={CANONICAL_ORIGIN}
+              href="mailto:contacto@bastelar.com"
               className="hover:text-[#1E40AF] underline underline-offset-2"
             >
-              amortizacue.bastelar.com
-            </a>
-          </div>
-          <div className="flex items-center gap-4">
-            <a href="#calculator" className="hover:text-slate-900 transition-colors">
-              {t.navCalculator}
-            </a>
-            <a href="#comparison" className="hover:text-slate-900 transition-colors">
-              {t.navComparison}
-            </a>
-            <a href="#schedule" className="hover:text-slate-900 transition-colors">
-              {t.navSchedule}
-            </a>
-            <a href="#guide" className="hover:text-slate-900 transition-colors">
-              {t.navGuide}
+              contacto@bastelar.com
             </a>
           </div>
         </div>
       </footer>
+
+      <CookieConsentBanner
+        lang={lang}
+        visible={showConsentBanner}
+        onSelectConsent={handleSelectConsent}
+        onOpenLegalPage={(p) => handleNavigatePage(p)}
+      />
     </div>
   );
 }

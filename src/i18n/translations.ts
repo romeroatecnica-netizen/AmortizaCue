@@ -246,6 +246,19 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
         ],
       },
       {
+        heading: 'How to Use AmortizaCue Step by Step & Practical Worked Examples',
+        subheadings: [
+          {
+            title: 'Step-by-Step Guide to Running Your Simulation',
+            body: 'First, select your display currency and enter your remaining loan principal, remaining term in years or months, and nominal annual interest rate. Second, add any contractual prepayment fee percentage and configure either a recurring monthly extra payment or one-off lump sums at specific months. Third, enter your expected net annual return from savings or investments to review the side-by-side comparison table, interactive trajectory chart, and year-by-year schedule.',
+          },
+          {
+            title: 'Worked Example: €180,000 Mortgage at 3.1% Over 25 Years',
+            body: 'Suppose you hold €180,000 remaining over 25 years at 3.1% nominal interest (base payment €862.89/month, total interest €78,867). Adding €150/month plus a €10,000 lump sum in Month 1 saves roughly €30,800 in interest and cuts over 6 years off the term under Shorter Term, whereas Lower Payment immediately drops your required installment to roughly €814.95/month while still saving substantial interest.',
+          },
+        ],
+      },
+      {
         heading: 'Periodic Contributions, Lump Sums & Amortize vs. Invest',
         subheadings: [
           {
@@ -417,6 +430,19 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
           {
             title: 'Por qué reducir plazo maximiza intereses ahorrados y cuándo bajar cuota',
             body: 'Mantener la cuota al reducir plazo acelera la devolución de capital mes tras mes y recorta los últimos años del préstamo, maximizando el ahorro total de intereses. Bajar cuota resulta útil cuando necesitas ganar liquidez mensual inmediata en el presupuesto familiar sin comprometer tu margen de maniobra.',
+          },
+        ],
+      },
+      {
+        heading: 'Cómo usar el simulador paso a paso y ejemplo práctico',
+        subheadings: [
+          {
+            title: 'Pasos para simular tu hipoteca o préstamo sin errores',
+            body: 'Primero selecciona la moneda e introduce el capital pendiente, el plazo restante en años o meses y el tipo de interés nominal anual. Segundo, indica si tu escritura contempla comisión por amortización anticipada y añade tu aportación mensual extra o entregas puntuales en meses concretos. Por último, introduce una rentabilidad neta alternativa para comparar en segundos la tabla lado a lado, el gráfico de saldo y el cuadro anual.',
+          },
+          {
+            title: 'Ejemplo práctico: hipoteca de 180.000 € a 25 años al 3,1 %',
+            body: 'Con una cuota base de 862,89 €/mes y 78.867 € de intereses totales sin amortizaciones, aportar 10.000 € en el mes 1 más 150 €/mes adicionales reduce el plazo en más de 6 años y ahorra en torno a 30.800 € de intereses en modo Reducir plazo, mientras que Bajar cuota rebaja la obligación mensual inicial hacia ~814,95 €/mes liberando liquidez inmediata.',
           },
         ],
       },
@@ -596,6 +622,19 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
         ],
       },
       {
+        heading: 'Mode d’emploi étape par étape et exemple concret',
+        subheadings: [
+          {
+            title: 'Comment paramétrer votre simulation',
+            body: 'Saisissez le capital restant dû, la durée restante en années ou mois, le taux nominal annuel et les éventuelles indemnités (IRA). Ajoutez ensuite un versement mensuel ou un ou plusieurs remboursements exceptionnels, puis comparez instantanément les deux scénarios et le rendement net alternatif.',
+          },
+          {
+            title: 'Exemple chiffré : 180 000 € sur 25 ans à 3,1 %',
+            body: 'Sur un prêt de base à 862,89 €/mois (78 867 € d’intérêts), un apport initial de 10 000 € complété par 150 €/mois raccourcit la durée de plus de 6 ans et économise environ 30 800 € en mode Réduire la durée, tandis que Baisser la mensualité allège immédiatement l’échéance autour de 814,95 €/mois.',
+          },
+        ],
+      },
+      {
         heading: 'Versements périodiques, ponctuels et arbitrage Rembourser vs. Investir',
         subheadings: [
           {
@@ -767,6 +806,19 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
           {
             title: 'Wann welche Option finanziell oder für die Liquidität sinnvoll ist',
             body: 'Die Laufzeitverkürzung maximiert die Zinsersparnis durch den kontinuierlichen Zinseszinseffekt. Eine Ratenreduzierung schafft sofortigen monatlichen Spielraum im Haushaltsbudget.',
+          },
+        ],
+      },
+      {
+        heading: 'Schritt-für-Schritt-Anleitung & Praxisbeispiel',
+        subheadings: [
+          {
+            title: 'So nutzen Sie den Sondertilgungsrechner',
+            body: 'Geben Sie Restschuld, Restlaufzeit, Sollzinssatz und eventuelle Vorfälligkeitsgebühren ein. Ergänzen Sie monatliche Zusatzraten sowie einmalige Sondertilgungen und vergleichen Sie die Effekte direkt gegen eine alternative Nettorendite.',
+          },
+          {
+            title: 'Rechenbeispiel: 180.000 € Darlehen über 25 Jahre zu 3,1 %',
+            body: 'Bei 862,89 € Basisrate sparen 10.000 € Einmalzahlung im 1. Monat plus 150 € monatlich bei Laufzeitverkürzung über 6 Jahre Laufzeit und rund 30.800 € Zinsen, während Rate senken die monatliche Belastung sofort auf etwa 814,95 € reduziert.',
           },
         ],
       },
@@ -946,6 +998,19 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
         ],
       },
       {
+        heading: 'Guia passo a passo e exemplo prático',
+        subheadings: [
+          {
+            title: 'Como simular passo a passo',
+            body: 'Introduza o capital em dívida, o prazo restante, a taxa nominal anual e eventual comissão. Adicione reforços mensais ou pontuais e compare de imediato os dois modos, o gráfico de evolução e o retorno líquido alternativo.',
+          },
+          {
+            title: 'Exemplo real: 180.000 € a 25 anos com taxa de 3,1%',
+            body: 'Num crédito com prestação base de 862,89 €/mês, reforçar com 10.000 € no mês 1 e 150 €/mês extra poupa mais de 6 anos de prazo e cerca de 30.800 € de juros no modo Reduzir prazo, ou baixa a prestação inicial para ~814,95 €/mês.',
+          },
+        ],
+      },
+      {
         heading: 'Entregas periódicas, pontuais e Amortizar vs. Investir',
         subheadings: [
           {
@@ -1113,6 +1178,19 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
           {
             title: 'لماذا يعظم تقليص المدة التوفير ومتى يفيد خفض القسط',
             body: 'يحقق تقليص المدة أعلى توفير إجمالي للفوائد، بينما يمنح خفض القسط سيولة شهرية فورية للميزانية.',
+          },
+        ],
+      },
+      {
+        heading: 'خطوات استخدام الحاسبة ومثال عملي بالأرقام',
+        subheadings: [
+          {
+            title: 'كيف تبدأ المحاكاة خطوة بخطوة',
+            body: 'أولاً حدد العملة وأدخل رأس المال المتبقي والمدة المتبقية ومعدل الفائدة السنوي. ثانياً أضف رسوم السداد المبكر إن وجدت، ثم أدخل الدفعة الشهرية الإضافية والدفعات المقطوعة، وقارن النتيجة بعائد الاستثمار البديل.',
+          },
+          {
+            title: 'مثال عملي: تمويل 180,000 € لمدة 25 سنة بفائدة 3.1%',
+            body: 'بفرض قسط أساسي 862.89 €/شهر، فإن سداد 10,000 € في الشهر الأول مع 150 €/شهر إضافية يختصر المدة بأكثر من 6 سنوات ويوفر نحو 30,800 € من الفوائد في خيار تقليص المدة، أو يخفض القسط الأولي إلى نحو 814.95 € شهرياً.',
           },
         ],
       },
@@ -1288,6 +1366,19 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
         ],
       },
       {
+        heading: 'चरण-दर-चरण उपयोग और व्यावहारिक उदाहरण',
+        subheadings: [
+          {
+            title: 'सिमुलेशन कैसे चलाएं',
+            body: 'अपनी मुद्रा, शेष मूलधन, शेष अवधि और वार्षिक ब्याज दर दर्ज करें। इसके बाद मासिक अतिरिक्त भुगतान या एकमुश्त प्रीपेमेंट जोड़ें और संभावित निवेश रिटर्न से तुलना करें।',
+          },
+          {
+            title: 'उदाहरण: 25 वर्षों के लिए 3.1% पर €180,000 का लोन',
+            body: '€862.89 की मूल EMI पर पहले महीने में €10,000 और हर महीने €150 अतिरिक्त चुकाने से अवधि कम करें मोड में लगभग €30,800 ब्याज बचता है और 6 वर्ष से अधिक समय घटता है, जबकि EMI घटाएं मोड में शुरुआती EMI ~€814.95 हो जाती है।',
+          },
+        ],
+      },
+      {
         heading: 'नियमित भुगतान और प्रीपेमेंट बनाम निवेश',
         subheadings: [
           {
@@ -1450,6 +1541,19 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
           {
             title: 'Механика аннуитетного графика',
             body: 'Досрочный взнос напрямую уменьшает тело долга. Снижение платежа облегчает ежемесячную нагрузку, а сокращение срока при прежнем платеже максимизирует экономию на процентах.',
+          },
+        ],
+      },
+      {
+        heading: 'Пошаговая инструкция и практический пример',
+        subheadings: [
+          {
+            title: 'Как настроить расчёт',
+            body: 'Выберите валюту, введите остаток долга, оставшийся срок и ставку. Укажите ежемесячный дополнительный взнос или разовые суммы и сравните оба варианта с ожидаемой доходностью инвестиций.',
+          },
+          {
+            title: 'Пример: кредит €180 000 на 25 лет под 3,1%',
+            body: 'При базовом платеже €862,89/мес взнос €10 000 в первый месяц плюс €150/мес экономит около €30 800 процентов и сокращает срок более чем на 6 лет в режиме сокращения срока, либо снижает платёж до ~€814,95/мес.',
           },
         ],
       },
@@ -1624,6 +1728,19 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
         ],
       },
       {
+        heading: '分步操作指南与实际案例',
+        subheadings: [
+          {
+            title: '如何分步完成测算',
+            body: '首先选择币种并输入剩余本金、剩余期限与年利率；接着设置违约金比例、每月额外还款与一次性大额还款；最后输入预期投资净收益率，即可查看方案对比表与逐年明细。',
+          },
+          {
+            title: '案例参考：€180,000 贷款 · 25年 · 3.1% 年利率',
+            body: '基准月供为 €862.89。若第1个月大额冲抵 €10,000 并每月额外多还 €150，选择缩短期限可节省约 €30,800 利息并提前 6 年以上结清；选择降低月供则会使次月起月供降至约 €814.95。',
+          },
+        ],
+      },
+      {
         heading: '定期加还、大额冲抵与还贷 vs. 投资',
         subheadings: [
           {
@@ -1783,6 +1900,19 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
           {
             title: '元利均等返済における2つの効果',
             body: '繰り上げ返済は残高を直接減らします。期間短縮型は毎月の返済額を変えずに完済時期を早めるため利息節約効果が最大になり、返済額軽減型は残存期間を変えずに毎月の返済額を下げて家計の余裕を生みます。',
+          },
+        ],
+      },
+      {
+        heading: 'ステップ別ガイドと具体的な試算例',
+        subheadings: [
+          {
+            title: 'シミュレーターの使い方',
+            body: '通貨、残高、残存期間、年利を入力し、手数料や毎月・一括の追加返済額を設定します。想定投資利回りを入力すると、並列比較表・推移グラフ・年次スケジュールが即座に更新されます。',
+          },
+          {
+            title: '試算例：残高 €180,000・期間25年・年利3.1%',
+            body: '当初月額 €862.89 に対し、1ヶ月目に €10,000 と毎月 €150 を追加すると、期間短縮型では約 €30,800 の利息節約と6年以上の期間短縮となり、返済額軽減型では翌月から月額が約 €814.95 に下がります。',
           },
         ],
       },

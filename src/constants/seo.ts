@@ -1,4 +1,4 @@
-export const CANONICAL_ORIGIN = 'https://amortizacue.bastelar.com';
+export const CANONICAL_ORIGIN = 'https://bastelar.com/g/amortizacue';
 
 export type SupportedLang =
   | 'en'

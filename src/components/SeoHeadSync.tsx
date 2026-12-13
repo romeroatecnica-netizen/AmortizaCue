@@ -5,21 +5,34 @@ import {
   getCanonicalUrlForLang,
   type SupportedLang,
 } from '../constants/seo';
+import { LEGAL_TRANSLATIONS, type LegalPageId } from '../i18n/legalTranslations';
 import { TRANSLATIONS } from '../i18n/translations';
 
 interface SeoHeadSyncProps {
   lang: SupportedLang;
+  activePage: LegalPageId | null;
 }
 
-export function SeoHeadSync({ lang }: SeoHeadSyncProps) {
+export function SeoHeadSync({ lang, activePage }: SeoHeadSyncProps) {
   useEffect(() => {
     const t = TRANSLATIONS[lang];
+    const lt = LEGAL_TRANSLATIONS[lang];
     const langMeta = SUPPORTED_LANGUAGES.find((l) => l.code === lang) ?? SUPPORTED_LANGUAGES[0];
-    const canonicalUrl = getCanonicalUrlForLang(lang);
+
+    const canonicalUrl = activePage
+      ? lang === 'en'
+        ? `${CANONICAL_ORIGIN}/?page=${activePage}`
+        : `${CANONICAL_ORIGIN}/?lang=${lang}&page=${activePage}`
+      : getCanonicalUrlForLang(lang);
+
+    const pageTitle = activePage
+      ? `${lt.pages[activePage].title} — AmortizaCue`
+      : t.seoTitle;
+    const pageDesc = activePage ? lt.pages[activePage].metaDescription : t.seoDescription;
 
     document.documentElement.lang = lang;
     document.documentElement.dir = langMeta.dir;
-    document.title = t.seoTitle;
+    document.title = pageTitle;
 
     const setMeta = (selector: string, attr: 'name' | 'property', key: string, content: string) => {
       let el = document.querySelector<HTMLMetaElement>(selector);
@@ -31,12 +44,12 @@ export function SeoHeadSync({ lang }: SeoHeadSyncProps) {
       el.setAttribute('content', content);
     };
 
-    setMeta('meta[name="description"]', 'name', 'description', t.seoDescription);
+    setMeta('meta[name="description"]', 'name', 'description', pageDesc);
     setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
-    setMeta('meta[property="og:title"]', 'property', 'og:title', t.seoTitle);
-    setMeta('meta[property="og:description"]', 'property', 'og:description', t.seoDescription);
-    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', t.seoTitle);
-    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', t.seoDescription);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', pageTitle);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', pageDesc);
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', pageTitle);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', pageDesc);
 
     let canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonicalEl) {
@@ -71,13 +84,15 @@ export function SeoHeadSync({ lang }: SeoHeadSyncProps) {
       '@graph': [
         {
           '@type': 'WebApplication',
-          name: 'AmortizaCue',
+          '@id': `${canonicalUrl}#app`,
           url: canonicalUrl,
+          mainEntityOfPage: canonicalUrl,
+          name: 'AmortizaCue',
           inLanguage: lang,
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
           browserRequirements: 'Requires JavaScript',
-          description: t.seoDescription,
+          description: pageDesc,
           offers: {
             '@type': 'Offer',
             price: '0',
@@ -86,6 +101,9 @@ export function SeoHeadSync({ lang }: SeoHeadSyncProps) {
         },
         {
           '@type': 'HowTo',
+          '@id': `${canonicalUrl}#howto`,
+          url: canonicalUrl,
+          mainEntityOfPage: canonicalUrl,
           name: t.heroTitle,
           description: t.heroSubtitle,
           inLanguage: lang,
@@ -112,6 +130,9 @@ export function SeoHeadSync({ lang }: SeoHeadSyncProps) {
         },
         {
           '@type': 'FAQPage',
+          '@id': `${canonicalUrl}#faq`,
+          url: canonicalUrl,
+          mainEntityOfPage: canonicalUrl,
           inLanguage: lang,
           mainEntity: t.faqs.map((faq) => ({
             '@type': 'Question',
@@ -133,7 +154,7 @@ export function SeoHeadSync({ lang }: SeoHeadSyncProps) {
       document.head.appendChild(ldScript);
     }
     ldScript.textContent = JSON.stringify(ldGraph);
-  }, [lang]);
+  }, [lang, activePage]);
 
   return null;
 }
