@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import {
-  CANONICAL_ORIGIN,
+  CANONICAL_URL,
   SUPPORTED_LANGUAGES,
-  getCanonicalUrlForLang,
   type SupportedLang,
 } from '../constants/seo';
 import { LEGAL_TRANSLATIONS, type LegalPageId } from '../i18n/legalTranslations';
@@ -19,11 +18,8 @@ export function SeoHeadSync({ lang, activePage }: SeoHeadSyncProps) {
     const lt = LEGAL_TRANSLATIONS[lang];
     const langMeta = SUPPORTED_LANGUAGES.find((l) => l.code === lang) ?? SUPPORTED_LANGUAGES[0];
 
-    const canonicalUrl = activePage
-      ? lang === 'en'
-        ? `${CANONICAL_ORIGIN}/?page=${activePage}`
-        : `${CANONICAL_ORIGIN}/?lang=${lang}&page=${activePage}`
-      : getCanonicalUrlForLang(lang);
+    // Canonical URL always stays fixed on the clean path without ?lang= or ?page=
+    const canonicalUrl = CANONICAL_URL;
 
     const pageTitle = activePage
       ? `${lt.pages[activePage].title} — AmortizaCue`
@@ -59,7 +55,7 @@ export function SeoHeadSync({ lang, activePage }: SeoHeadSyncProps) {
     }
     canonicalEl.href = canonicalUrl;
 
-    // Ensure alternate hreflangs always point strictly to CANONICAL_ORIGIN
+    // Ensure alternate hreflangs always point strictly to the clean canonical URL
     const ensureAlternate = (hreflang: string, href: string) => {
       let link = document.querySelector<HTMLLinkElement>(
         `link[rel="alternate"][hreflang="${hreflang}"]`,
@@ -73,12 +69,12 @@ export function SeoHeadSync({ lang, activePage }: SeoHeadSyncProps) {
       link.href = href;
     };
 
-    ensureAlternate('x-default', `${CANONICAL_ORIGIN}/`);
+    ensureAlternate('x-default', canonicalUrl);
     for (const item of SUPPORTED_LANGUAGES) {
-      ensureAlternate(item.code, getCanonicalUrlForLang(item.code));
+      ensureAlternate(item.code, canonicalUrl);
     }
 
-    // Dynamic JSON-LD (WebApplication + HowTo + FAQPage)
+    // Dynamic JSON-LD (WebApplication + HowTo + FAQPage) anchored to clean canonical URL
     const ldGraph = {
       '@context': 'https://schema.org',
       '@graph': [

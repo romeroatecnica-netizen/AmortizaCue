@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   Check,
   Copy,
   Download,
@@ -14,13 +15,21 @@ import {
 } from 'lucide-react';
 import { AmortizaChart } from './components/AmortizaChart';
 import { AmortizaCueSvg } from './components/AmortizaCueSvg';
-import { CookieConsentBanner, type ConsentChoice } from './components/CookieConsentBanner';
+import {
+  CookieConsentBanner,
+  HAS_NON_TECHNICAL_TRACKING,
+  hasExternalCmp,
+  type ConsentChoice,
+} from './components/CookieConsentBanner';
 import { EditorialGuide } from './components/EditorialGuide';
 import { LegalPageView } from './components/LegalPageView';
+import { RelatedTools, getCatalogLinkLabels } from './components/RelatedTools';
 import { SeoHeadSync } from './components/SeoHeadSync';
 import {
-  CANONICAL_ORIGIN,
+  CANONICAL_URL,
   CURRENCY_OPTIONS,
+  MAIN_SITE_URL,
+  PRIVACY_URL,
   SUPPORTED_LANGUAGES,
   type SupportedLang,
 } from './constants/seo';
@@ -47,6 +56,8 @@ const CONSENT_KEY = 'amortizacue_consent_v1';
 
 function detectInitialPage(): LegalPageId | null {
   if (typeof window === 'undefined') return null;
+  const hashId = window.location.hash.replace(/^#/, '');
+  if (isLegalPageId(hashId)) return hashId;
   const param = new URLSearchParams(window.location.search).get('page');
   return isLegalPageId(param) ? param : null;
 }
@@ -86,9 +97,7 @@ export default function App() {
   const [consentChoice, setConsentChoice] = useState<ConsentChoice | null>(() =>
     loadInitialConsent(),
   );
-  const [showConsentBanner, setShowConsentBanner] = useState<boolean>(
-    () => loadInitialConsent() === null,
-  );
+  const [showConsentBanner, setShowConsentBanner] = useState<boolean>(false);
   const [input, setInput] = useState<SimulationInput>(() => loadInitialInput());
   const [termUnit, setTermUnit] = useState<'years' | 'months'>('years');
   const [scheduleTab, setScheduleTab] = useState<'base' | AmortizationMode>('shorten_term');
@@ -98,28 +107,56 @@ export default function App() {
 
   const t = TRANSLATIONS[lang];
   const lt = LEGAL_TRANSLATIONS[lang];
+  const catalogLabels = getCatalogLinkLabels(lang);
   const langMeta = SUPPORTED_LANGUAGES.find((l) => l.code === lang) ?? SUPPORTED_LANGUAGES[0];
 
   const output = useMemo(() => simulateAmortization(input), [input]);
 
+  // Conditional privacy banner check: yield to external CMP or stay hidden when no tracking is active
   useEffect(() => {
-    const onPopState = () => {
+    if (!HAS_NON_TECHNICAL_TRACKING || consentChoice !== null) {
+      setShowConsentBanner(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      if (hasExternalCmp()) {
+        setShowConsentBanner(false);
+        return;
+      }
+      setShowConsentBanner(true);
+    }, 1350);
+    return () => window.clearTimeout(timer);
+  }, [consentChoice]);
+
+  useEffect(() => {
+    const syncPageFromUrl = () => {
+      const hashId = window.location.hash.replace(/^#/, '');
+      if (isLegalPageId(hashId)) {
+        setActivePage(hashId);
+        return;
+      }
       const param = new URLSearchParams(window.location.search).get('page');
       setActivePage(isLegalPageId(param) ? param : null);
     };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    window.addEventListener('popstate', syncPageFromUrl);
+    window.addEventListener('hashchange', syncPageFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncPageFromUrl);
+      window.removeEventListener('hashchange', syncPageFromUrl);
+    };
   }, []);
 
   const handleNavigatePage = useCallback((nextPage: LegalPageId | null, anchor?: string) => {
     setActivePage(nextPage);
     try {
       const url = new URL(window.location.href);
+      url.searchParams.delete('page');
       if (nextPage) {
-        url.searchParams.set('page', nextPage);
-        url.hash = '';
+        url.hash = nextPage;
+      } else if (anchor && anchor !== 'top') {
+        url.hash = anchor;
       } else {
-        url.searchParams.delete('page');
+        url.hash = '';
       }
       window.history.pushState(null, '', url.toString());
     } catch {
@@ -145,6 +182,18 @@ export default function App() {
     }
   }, []);
 
+  const handleClearLocalData = useCallback(() => {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem('amortizacue_lang');
+      window.localStorage.removeItem(CONSENT_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setInput(DEFAULT_INPUT);
+    setConsentChoice(null);
+  }, []);
+
   // Persist simulation state locally
   useEffect(() => {
     try {
@@ -154,7 +203,7 @@ export default function App() {
     }
   }, [input]);
 
-  // Persist language preference & sync query param cleanly
+  // Persist language preference locally while keeping URL clean without ?lang=
   const handleLanguageChange = useCallback((nextLang: SupportedLang) => {
     setLang(nextLang);
     try {
@@ -164,12 +213,10 @@ export default function App() {
     }
     try {
       const url = new URL(window.location.href);
-      if (nextLang === 'en') {
+      if (url.searchParams.has('lang')) {
         url.searchParams.delete('lang');
-      } else {
-        url.searchParams.set('lang', nextLang);
+        window.history.replaceState(null, '', url.toString());
       }
-      window.history.replaceState(null, '', url.toString());
     } catch {
       // Ignore history errors
     }
@@ -226,12 +273,11 @@ export default function App() {
 
   const buildShareUrl = useCallback((): string => {
     const encoded = encodeShareState(input);
-    const langQuery = lang === 'en' ? '' : `?lang=${lang}`;
     if (typeof window !== 'undefined' && window.location.origin.startsWith('http')) {
-      return `${window.location.origin}${window.location.pathname}${langQuery}#a=${encoded}`;
+      return `${window.location.origin}${window.location.pathname}#a=${encoded}`;
     }
-    return `${CANONICAL_ORIGIN}/${langQuery}#a=${encoded}`;
-  }, [input, lang]);
+    return `${CANONICAL_URL}#a=${encoded}`;
+  }, [input]);
 
   const handleCopyShareLink = async () => {
     const url = buildShareUrl();
@@ -248,7 +294,7 @@ export default function App() {
   };
 
   const whatsappHref = useMemo(() => {
-    const shareUrl = `${CANONICAL_ORIGIN}/${lang === 'en' ? '' : `?lang=${lang}`}#a=${encodeShareState(input)}`;
+    const shareUrl = `${CANONICAL_URL}#a=${encodeShareState(input)}`;
     const text = [
       t.whatsappIntro,
       `${t.principalLabel}: ${formatMoney(input.principal)} (${input.annualRatePct}%, ${formatDuration(input.remainingMonths)})`,
@@ -262,7 +308,6 @@ export default function App() {
     formatMoney,
     formatMoneyExact,
     input,
-    lang,
     output.lowerPayment.recalculatedMonthlyPayment,
     output.shorterTerm.monthsSaved,
     output.shorterTerm.netInterestSaved,
@@ -407,44 +452,55 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900" data-consent={consentChoice ?? 'unset'}>
       <SeoHeadSync lang={lang} activePage={activePage} />
 
-      {/* 3-Zone Top Bar Contract */}
+      {/* 3-Zone Top Bar Contract with Direct Matrix Link */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 no-print">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
-          <a
-            href={lang === 'en' ? './' : `./?lang=${lang}`}
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavigatePage(null, 'top');
-            }}
-            className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0"
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-6">
+          {/* Zone 1: Back-to-Catalog Link + Brand Wordmark */}
+          <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 shrink-0">
+            <a
+              href={MAIN_SITE_URL}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-blue-50 hover:text-[#1E40AF] border border-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
-              <rect width="24" height="24" rx="6" fill="#1E40AF" />
-              <path
-                d="M6 16.5L10.5 11.5L13.5 14L18 8"
-                stroke="#FFFFFF"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M15 8H18V11"
-                stroke="#34D399"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>AmortizaCue</span>
-          </a>
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{catalogLabels.full}</span>
+              <span className="sm:hidden">{catalogLabels.short}</span>
+            </a>
+
+            <a
+              href="./"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavigatePage(null, 'top');
+              }}
+              className="flex items-center gap-2 text-base sm:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0"
+              >
+                <rect width="24" height="24" rx="6" fill="#1E40AF" />
+                <path
+                  d="M6 16.5L10.5 11.5L13.5 14L18 8"
+                  stroke="#FFFFFF"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M15 8H18V11"
+                  stroke="#34D399"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>AmortizaCue</span>
+            </a>
+          </div>
 
           {/* Zone 2: Concise single-line navigation links */}
           <nav
@@ -452,11 +508,11 @@ export default function App() {
             className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600"
           >
             <a
-              href="#calculator"
+              href="#simulator"
               onClick={(e) => {
                 if (activePage) {
                   e.preventDefault();
-                  handleNavigatePage(null, 'calculator');
+                  handleNavigatePage(null, 'simulator');
                 }
               }}
               className="hover:text-[#1E40AF] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
@@ -565,7 +621,7 @@ export default function App() {
             lang={lang}
             pageId={activePage}
             onNavigatePage={(p) => handleNavigatePage(p)}
-            onOpenCookieSettings={() => setShowConsentBanner(true)}
+            onClearLocalData={handleClearLocalData}
           />
         ) : (
           <>
@@ -723,7 +779,7 @@ export default function App() {
         </section>
 
         {/* Main Split Workspace: Controls (Left) + Comparison & Charts (Right) */}
-        <div id="calculator" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div id="simulator" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Panel: Simulator Controls */}
           <section className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-5 no-print">
             <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
@@ -1467,6 +1523,12 @@ export default function App() {
           faqs={t.faqs}
           disclaimerText={t.disclaimerText}
         />
+
+        {/* Related Tools & Catalog Strip (Visible in initial DOM) */}
+        <RelatedTools
+          lang={lang}
+          onJumpAnchor={(anchor) => handleNavigatePage(null, anchor)}
+        />
           </>
         )}
       </main>
@@ -1481,16 +1543,14 @@ export default function App() {
               <span>{t.footerPrivacy}</span>
               <span aria-hidden="true">·</span>
               <a
-                href="https://bastelar.com/"
-                target="_blank"
-                rel="noopener noreferrer"
+                href={MAIN_SITE_URL}
                 className="hover:text-[#1E40AF] underline underline-offset-2"
               >
                 bastelar.com
               </a>
               <span aria-hidden="true">·</span>
               <a
-                href={`${CANONICAL_ORIGIN}/`}
+                href={CANONICAL_URL}
                 className="hover:text-[#1E40AF] underline underline-offset-2"
               >
                 bastelar.com/g/amortizacue/
@@ -1499,11 +1559,11 @@ export default function App() {
 
             <nav aria-label="Simulator sections" className="flex flex-wrap items-center gap-4">
               <a
-                href="#calculator"
+                href="#simulator"
                 onClick={(e) => {
                   if (activePage) {
                     e.preventDefault();
-                    handleNavigatePage(null, 'calculator');
+                    handleNavigatePage(null, 'simulator');
                   }
                 }}
                 className="hover:text-slate-900 transition-colors"
@@ -1551,10 +1611,21 @@ export default function App() {
 
           <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <nav aria-label="Legal and trust pages" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a
+                href={MAIN_SITE_URL}
+                className="hover:text-[#1E40AF] underline underline-offset-2 transition-colors font-medium text-slate-700"
+              >
+                bastelar.com
+              </a>
+              <a
+                href={PRIVACY_URL}
+                className="hover:text-[#1E40AF] underline underline-offset-2 transition-colors"
+              >
+                {lt.navPrivacy}
+              </a>
               {(
                 [
                   ['about', lt.navAbout],
-                  ['privacy', lt.navPrivacy],
                   ['cookies', lt.navCookies],
                   ['legal', lt.navLegal],
                   ['contact', lt.navContact],
@@ -1562,7 +1633,7 @@ export default function App() {
               ).map(([id, label]) => (
                 <a
                   key={id}
-                  href={`./?${lang === 'en' ? '' : `lang=${lang}&`}page=${id}`}
+                  href={`#${id}`}
                   onClick={(e) => {
                     e.preventDefault();
                     handleNavigatePage(id);
@@ -1574,13 +1645,6 @@ export default function App() {
                   {label}
                 </a>
               ))}
-              <button
-                type="button"
-                onClick={() => setShowConsentBanner(true)}
-                className="hover:text-[#1E40AF] underline underline-offset-2 transition-colors cursor-pointer"
-              >
-                {lt.cookieSettingsBtn}
-              </button>
             </nav>
 
             <a

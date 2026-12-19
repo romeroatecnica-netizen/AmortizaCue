@@ -130,7 +130,7 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
     seoTitle: 'AmortizaCue — Early Loan Amortization: Lower Payment vs. Shorter Term',
     seoDescription:
       'Compare lower monthly payment vs. shorter loan term, simulate extra periodic or lump-sum payments, check amortize vs. invest returns, and export year-by-year CSV schedules locally.',
-    navCalculator: 'Calculator',
+    navCalculator: 'Simulator',
     navComparison: 'Comparison',
     navSchedule: 'Schedule',
     navGuide: 'Guide',
@@ -294,9 +294,9 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
           'Generally, financial planners recommend keeping a liquid emergency reserve covering several months of living expenses before committing cash to illiquid loan principal, especially when choosing Shorter Term where monthly obligations remain unchanged.',
       },
       {
-        question: 'Does AmortizaCue send my loan numbers to any server or AI service?',
+        question: 'Does AmortizaCue send my loan numbers to any external server?',
         answer:
-          'No. All amortization math, charts, CSV exports, JSON backups, and shareable #a= links run 100% locally in your browser with zero backend servers or AI API calls.',
+          'No. All amortization simulations, charts, CSV exports, JSON backups, and shareable #a= links run 100% locally in your browser with zero backend servers or external API calls.',
       },
       {
         question: 'Why might my bank statement differ slightly by a few cents?',
@@ -305,7 +305,7 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
       },
     ],
     disclaimerText:
-      '100% client-side loan early amortization, lower payment vs. shorter term comparison, extra periodic/lump-sum payments, amortize-vs-invest check, year-by-year schedule & CSV/print export tool. Educational financial-planning utility only — actual lender schedules, prepayment fees, day-count conventions, tax rules, and investment returns vary by contract and market conditions; verify terms with your lender or financial advisor. Never enter real names, exact addresses, IBAN/bank details, or login credentials. All scenarios, notes, and shared links run locally in your browser without a backend or AI API calls.',
+      '100% client-side loan early amortization, lower payment vs. shorter term comparison, extra periodic/lump-sum payments, amortize-vs-invest check, year-by-year schedule & CSV/print export guide. Educational financial-planning utility only — actual lender schedules, prepayment fees, day-count conventions, tax rules, and investment returns vary by contract and market conditions; verify terms with your lender or financial advisor. Never enter real names, exact addresses, IBAN/bank details, or login credentials. All scenarios, notes, and shared links run locally in your browser without a backend or external API calls.',
     footerPrivacy: '100% Client-Side Simulator · Zero Server Uploads',
     printHeaderTitle: 'AmortizaCue — Early Loan Amortization Report',
     printGeneratedOn: 'Generated locally on',
@@ -694,7 +694,7 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
     seoTitle: 'AmortizaCue — Sondertilgung: Rate senken vs. Laufzeit verkürzen',
     seoDescription:
       'Vergleichen Sie Ratenreduzierung und Laufzeitverkürzung bei Sondertilgungen, prüfen Sie Tilgen vs. Investieren und exportieren Sie den Jahresplan lokal als CSV.',
-    navCalculator: 'Rechner',
+    navCalculator: 'Simulator',
     navComparison: 'Vergleich',
     navSchedule: 'Jahresplan',
     navGuide: 'Ratgeber',
@@ -813,7 +813,7 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
         heading: 'Schritt-für-Schritt-Anleitung & Praxisbeispiel',
         subheadings: [
           {
-            title: 'So nutzen Sie den Sondertilgungsrechner',
+            title: 'So nutzen Sie den Sondertilgungssimulator',
             body: 'Geben Sie Restschuld, Restlaufzeit, Sollzinssatz und eventuelle Vorfälligkeitsgebühren ein. Ergänzen Sie monatliche Zusatzraten sowie einmalige Sondertilgungen und vergleichen Sie die Effekte direkt gegen eine alternative Nettorendite.',
           },
           {
@@ -870,7 +870,7 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
     ],
     disclaimerText:
       '100 % clientseitiges Bildungs- und Planungstool für Sondertilgungen, Raten- vs. Laufzeitvergleich, Tilgen vs. Investieren und CSV-/Druckexport. Tatsächliche Bankpläne, Gebühren, Steuern und Anlagerenditen variieren vertraglich. Geben Sie niemals echte Namen, Adressen, IBAN oder Zugangsdaten ein.',
-    footerPrivacy: '100 % lokaler Browser-Rechner · Keine Server-Uploads',
+    footerPrivacy: '100 % lokaler Browser-Simulator · Keine Server-Uploads',
     printHeaderTitle: 'AmortizaCue — Sondertilgungsbericht',
     printGeneratedOn: 'Lokal erstellt am',
     monthsShort: 'M',
@@ -1063,10 +1063,10 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
   },
 
   ar: {
-    seoTitle: 'AmortizaCue — حاسبة السداد المبكر للقروض: خفض القسط مقابل تقليص المدة',
+    seoTitle: 'AmortizaCue — محاكي السداد المبكر للقروض: خفض القسط مقابل تقليص المدة',
     seoDescription:
       'قارن بين خفض القسط الشهري وتقليص مدة القرض عند السداد المبكر، واحسب الفوائد الموفرة، وقارن السداد مقابل الاستثمار مع تصدير جدول سنوي بصيغة CSV.',
-    navCalculator: 'الحاسبة',
+    navCalculator: 'المحاكي',
     navComparison: 'المقارنة',
     navSchedule: 'الجدول السنوي',
     navGuide: 'الدليل',
@@ -1182,7 +1182,7 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
         ],
       },
       {
-        heading: 'خطوات استخدام الحاسبة ومثال عملي بالأرقام',
+        heading: 'خطوات استخدام المحاكي ومثال عملي بالأرقام',
         subheadings: [
           {
             title: 'كيف تبدأ المحاكاة خطوة بخطوة',
@@ -1247,10 +1247,10 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
   },
 
   hi: {
-    seoTitle: 'AmortizaCue — प्रीपेमेंट कैलकुलेटर: EMI घटाएं बनाम अवधि कम करें',
+    seoTitle: 'AmortizaCue — प्रीपेमेंट सिम्युलेटर: EMI घटाएं बनाम अवधि कम करें',
     seoDescription:
       'लोन प्रीपेमेंट पर EMI घटाने और अवधि कम करने की तुलना करें, मासिक या एकमुश्त भुगतान जोड़ें, प्रीपेमेंट बनाम निवेश जांचें और CSV में वार्षिक शेड्यूल निर्यात करें।',
-    navCalculator: 'कैलकुलेटर',
+    navCalculator: 'सिम्युलेटर',
     navComparison: 'तुलना',
     navSchedule: 'वार्षिक तालिका',
     navGuide: 'गाइड',
@@ -1433,7 +1433,7 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
     seoTitle: 'AmortizaCue — Досрочное погашение кредита: снижение платежа или срока',
     seoDescription:
       'Сравните уменьшение ежемесячного платежа и сокращение срока при досрочном погашении, учтите регулярные и разовые взносы, сравните с вкладом и экспортируйте таблицу в CSV.',
-    navCalculator: 'Калькулятор',
+    navCalculator: 'Симулятор',
     navComparison: 'Сравнение',
     navSchedule: 'График по годам',
     navGuide: 'Гид',
@@ -1581,7 +1581,7 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
       {
         question: 'Как учитывается комиссия за досрочное погашение?',
         answer:
-          'Если договором предусмотрена комиссия, укажите её процент — калькулятор вычтет её из валовой экономии.',
+          'Если договором предусмотрена комиссия, укажите её процент — симулятор вычтет её из валовой экономии.',
       },
       {
         question: 'Нужна ли финансовая подушка до досрочных платежей?',
@@ -1612,7 +1612,7 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
     seoTitle: 'AmortizaCue — 提前还贷模拟器：减少月供 vs. 缩短期限',
     seoDescription:
       '对比提前还贷时降低月供与缩短期限的利息节省，模拟定期或一次性大额还款，对比提前还贷与理财收益，并本地导出逐年还款 CSV 表格。',
-    navCalculator: '计算器',
+    navCalculator: '模拟器',
     navComparison: '方案对比',
     navSchedule: '逐年明细',
     navGuide: '规划指南',
@@ -1792,7 +1792,7 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
     seoTitle: 'AmortizaCue — 繰り上げ返済シミュレーター：返済額軽減型 vs. 期間短縮型',
     seoDescription:
       '繰り上げ返済の返済額軽減型と期間短縮型を並べて比較。毎月・一括の追加返済、返済 vs. 投資運用比較、年次スケジュールとCSV出力をブラウザ内で完結。',
-    navCalculator: '計算機',
+    navCalculator: 'シミュレーター',
     navComparison: '比較表',
     navSchedule: '年次表',
     navGuide: 'ガイド',
@@ -1955,7 +1955,7 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationBundle> = {
       },
     ],
     disclaimerText:
-      '本ツールは教育・試算目的の100%クライアントサイド計算機です。実際の返済予定、手数料、税制、運用利回りは契約や市場環境により異なります。氏名・住所・口座番号等の個人情報は入力しないでください。',
+      '本ツールは教育・試算目的の100%クライアントサイドシミュレーターです。実際の返済予定、手数料、税制、運用利回りは契約や市場環境により異なります。氏名・住所・口座番号等の個人情報は入力しないでください。',
     footerPrivacy: '100% ローカル処理 · サーバー送信なし',
     printHeaderTitle: 'AmortizaCue — 繰り上げ返済シミュレーションレポート',
     printGeneratedOn: 'ローカル生成日',

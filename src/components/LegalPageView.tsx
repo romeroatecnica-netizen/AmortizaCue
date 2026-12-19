@@ -1,20 +1,20 @@
 import { useState, type ReactNode } from 'react';
 import { ArrowLeft, Check, Copy, Mail, Send, ShieldCheck } from 'lucide-react';
-import type { SupportedLang } from '../constants/seo';
+import { PRIVACY_URL, type SupportedLang } from '../constants/seo';
 import { LEGAL_TRANSLATIONS, type LegalPageId } from '../i18n/legalTranslations';
 
 interface LegalPageViewProps {
   lang: SupportedLang;
   pageId: LegalPageId;
   onNavigatePage: (page: LegalPageId | null) => void;
-  onOpenCookieSettings: () => void;
+  onClearLocalData?: () => void;
 }
 
 const CONTACT_EMAIL = 'contacto@bastelar.com';
 
 function renderParagraphWithLinks(text: string): ReactNode {
   const tokenRegex =
-    /(https:\/\/(?:adssettings\.google\.com|www\.google\.com\/settings\/ads|www\.aboutads\.info\/choices\/|bastelar\.com\/g\/amortizacue\/?|bastelar\.com\/?)|contacto@bastelar\.com)/g;
+    /(https:\/\/(?:bastelar\.com\/g\/amortizacue\/?|bastelar\.com\/privacy\/?|bastelar\.com\/?)|contacto@bastelar\.com)/g;
   const parts = text.split(tokenRegex);
 
   return parts.map((part, index) => {
@@ -50,7 +50,7 @@ export function LegalPageView({
   lang,
   pageId,
   onNavigatePage,
-  onOpenCookieSettings,
+  onClearLocalData,
 }: LegalPageViewProps) {
   const lt = LEGAL_TRANSLATIONS[lang];
   const page = lt.pages[pageId];
@@ -61,6 +61,7 @@ export function LegalPageView({
   const [message, setMessage] = useState('');
   const [formStatus, setFormStatus] = useState<'idle' | 'sent' | 'error'>('idle');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [clearedData, setClearedData] = useState(false);
 
   const handleCopyEmail = async () => {
     try {
@@ -70,6 +71,14 @@ export function LegalPageView({
     }
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2000);
+  };
+
+  const handleClearData = () => {
+    if (onClearLocalData) {
+      onClearLocalData();
+      setClearedData(true);
+      setTimeout(() => setClearedData(false), 2500);
+    }
   };
 
   const handleContactSubmit = (e: React.FormEvent) => {
@@ -99,9 +108,9 @@ export function LegalPageView({
     window.location.href = mailtoUrl;
   };
 
-  const pageLinks: { id: LegalPageId; label: string }[] = [
+  const pageLinks: { id: LegalPageId; label: string; externalHref?: string }[] = [
     { id: 'about', label: lt.navAbout },
-    { id: 'privacy', label: lt.navPrivacy },
+    { id: 'privacy', label: lt.navPrivacy, externalHref: PRIVACY_URL },
     { id: 'cookies', label: lt.navCookies },
     { id: 'legal', label: lt.navLegal },
     { id: 'contact', label: lt.navContact },
@@ -121,23 +130,37 @@ export function LegalPageView({
         </button>
 
         <nav aria-label="Legal sections" className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg">
-          {pageLinks.map((item) => (
-            <a
-              key={item.id}
-              href={`./?${lang === 'en' ? '' : `lang=${lang}&`}page=${item.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigatePage(item.id);
-              }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                pageId === item.id
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {item.label}
-            </a>
-          ))}
+          {pageLinks.map((item) =>
+            item.externalHref ? (
+              <a
+                key={item.id}
+                href={item.externalHref}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  pageId === item.id
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {item.label}
+              </a>
+            ) : (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigatePage(item.id);
+                }}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  pageId === item.id
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {item.label}
+              </a>
+            ),
+          )}
         </nav>
       </div>
 
@@ -163,20 +186,22 @@ export function LegalPageView({
           ))}
         </div>
 
-        {/* Cookie Preferences Shortcut on Privacy & Cookies Pages */}
+        {/* Clean Local Storage Notice & Optional Reset on Privacy & Cookies Pages */}
         {(pageId === 'cookies' || pageId === 'privacy') && (
           <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-slate-600">
               <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0" />
-              <span>GDPR / IAB TCF v2.2</span>
+              <span>{lt.localPrivacyBadge}</span>
             </div>
-            <button
-              type="button"
-              onClick={onOpenCookieSettings}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#1E40AF] hover:bg-blue-900 rounded-lg transition-colors cursor-pointer"
-            >
-              {lt.cookieSettingsBtn}
-            </button>
+            {onClearLocalData && (
+              <button
+                type="button"
+                onClick={handleClearData}
+                className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+              >
+                {clearedData ? lt.localDataClearedMsg : lt.clearLocalDataBtn}
+              </button>
+            )}
           </div>
         )}
 

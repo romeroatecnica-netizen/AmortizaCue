@@ -3,6 +3,21 @@ import { LEGAL_TRANSLATIONS, type LegalPageId } from '../i18n/legalTranslations'
 
 export type ConsentChoice = 'accepted_all' | 'essential_only';
 
+// Currently no active ads, analytics, or third-party tracking scripts are loaded.
+export const HAS_NON_TECHNICAL_TRACKING = false;
+
+declare global {
+  interface Window {
+    googlefc?: unknown;
+    __tcfapi?: unknown;
+  }
+}
+
+export function hasExternalCmp(): boolean {
+  if (typeof window === 'undefined') return false;
+  return Boolean(window.googlefc || window.__tcfapi);
+}
+
 interface CookieConsentBannerProps {
   lang: SupportedLang;
   visible: boolean;
@@ -16,7 +31,7 @@ export function CookieConsentBanner({
   onSelectConsent,
   onOpenLegalPage,
 }: CookieConsentBannerProps) {
-  if (!visible) return null;
+  if (!visible || !HAS_NON_TECHNICAL_TRACKING || hasExternalCmp()) return null;
 
   const lt = LEGAL_TRANSLATIONS[lang];
 
@@ -33,7 +48,7 @@ export function CookieConsentBanner({
         <p className="text-xs text-slate-600 leading-relaxed">{lt.cookieBannerText}</p>
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <a
-            href={`./?${lang === 'en' ? '' : `lang=${lang}&`}page=cookies`}
+            href="#cookies"
             onClick={(e) => {
               e.preventDefault();
               onOpenLegalPage('cookies');

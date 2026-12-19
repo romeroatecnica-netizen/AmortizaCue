@@ -1,4 +1,7 @@
 export const CANONICAL_ORIGIN = 'https://bastelar.com/g/amortizacue';
+export const CANONICAL_URL = `${CANONICAL_ORIGIN}/`;
+export const MAIN_SITE_URL = 'https://bastelar.com/';
+export const PRIVACY_URL = 'https://bastelar.com/privacy/';
 
 export type SupportedLang =
   | 'en'
@@ -36,8 +39,8 @@ export const SUPPORTED_LANG_CODES: readonly SupportedLang[] = SUPPORTED_LANGUAGE
   (l) => l.code,
 );
 
-export function getCanonicalUrlForLang(lang: SupportedLang): string {
-  return lang === 'en' ? `${CANONICAL_ORIGIN}/` : `${CANONICAL_ORIGIN}/?lang=${lang}`;
+export function getCanonicalUrlForLang(_lang?: SupportedLang): string {
+  return CANONICAL_URL;
 }
 
 export function isSupportedLang(value: string | null | undefined): value is SupportedLang {
